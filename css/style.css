@@ -1,0 +1,844 @@
+/* ==========================================================
+   TASKFLOW - PERSONAL TASK MANAGER
+   Stage 2: CSS design and layout (mobile-first)
+
+   This code covers this Contents
+   1. Reset
+   2. Variables (design tokens)
+   3. Base styles
+   4. Header and navigation
+   5. Page layout (main)
+   6. Dashboard
+   7. Forms (task form + search bar)
+   8. Task list (cards)
+   9. Categories
+   10. Footer
+   11. Tablet  (min-width: 48rem  = 768px)
+   12. Desktop (min-width: 64rem  = 1024px and up)
+   13. Accessibility extras
+   ========================================================== */
+
+
+/* ==========================================================
+   1. RESET
+   box-sizing: border-box makes width include padding + border,
+   so "width: 100%" never overflows the screen.
+   ========================================================== */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+
+/* ==========================================================
+   2. VARIABLES
+   Defined once on :root, reused everywhere with var(--name).
+   Change a value here and the whole site updates.
+   ========================================================== */
+:root {
+    /* Colours */
+    --color-primary: #4f46e5;
+    --color-primary-dark: #3730a3;
+    --color-link: #4338ca;
+    --color-bg: #f4f5fb;
+    --color-surface: #ffffff;
+    --color-text: #1f2937;
+    --color-muted: #5b6475;
+    --color-border: #d9dce8;
+    --color-footer: #111827;
+    --color-danger: #b91c1c;
+    --color-danger-solid: #dc2626;
+    --color-success: #16a34a;
+    --color-warning: #d97706;
+
+    /* Spacing scale */
+    --space-1: 0.5rem;
+    --space-2: 1rem;
+    --space-3: 1.5rem;
+    --space-4: 2rem;
+
+    /* Shape, depth and motion */
+    --radius: 0.75rem;
+    --radius-small: 0.5rem;
+    --shadow: 0 2px 8px rgba(17, 24, 39, 0.08);
+    --shadow-hover: 0 8px 20px rgba(17, 24, 39, 0.15);
+    --transition: 0.2s ease;
+
+    /* Tells the browser we support both light and dark native controls */
+    color-scheme: light dark;
+}
+
+/* Bonus: dark mode. Only the variables change, so no other rule needs editing. */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --color-link: #a5b4fc;
+        --color-bg: #0f172a;
+        --color-surface: #1e293b;
+        --color-text: #e5e7eb;
+        --color-muted: #a3aec2;
+        --color-border: #334155;
+        --color-danger: #fca5a5;
+        --shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        --shadow-hover: 0 8px 20px rgba(0, 0, 0, 0.55);
+    }
+}
+
+
+/* ==========================================================
+   3. BASE STYLES
+   ========================================================== */
+html {
+    scroll-behavior: smooth;            /* bonus: nav links glide to sections */
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--color-text);
+    background-color: var(--color-bg);
+}
+
+h1,
+h2,
+h3 {
+    margin: 0 0 var(--space-1);
+    line-height: 1.25;
+}
+
+h2 {
+    font-size: 1.5rem;
+}
+
+p {
+    margin-top: 0;
+}
+
+a {
+    color: var(--color-link);
+    transition: color var(--transition);
+}
+
+a:hover {
+    text-decoration: none;
+    color: var(--color-primary);
+}
+
+img {
+    max-width: 100%;                    /* images never overflow */
+    height: auto;
+}
+
+
+/* ==========================================================
+   4. HEADER AND NAVIGATION (Flexbox)
+   Phone: everything stacked in a column.
+   ========================================================== */
+header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    background-color: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: var(--shadow);
+}
+
+header h1 {
+    margin: 0;
+    font-size: 1.75rem;
+    color: var(--color-link);
+}
+
+nav ul {
+    display: flex;
+    flex-wrap: wrap;                    /* links drop to a new line if needed */
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+nav a {
+    display: block;                     /* the whole padded area is clickable */
+    padding: 0.6rem 1rem;
+    border-radius: var(--radius-small);
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--color-text);
+    transition: background-color var(--transition), color var(--transition);
+}
+
+nav a:hover,
+nav a:focus-visible {
+    background-color: var(--color-primary);
+    color: #ffffff;
+}
+
+header section p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--color-muted);
+}
+
+
+/* ==========================================================
+   5. PAGE LAYOUT (Grid)
+   Phone: one column. Sections follow the HTML order.
+   ========================================================== */
+main {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 80rem;
+    margin-inline: auto;                /* centres the page on wide screens */
+    padding: var(--space-2);
+}
+
+main > section {
+    min-width: 0;                       /* lets grid items shrink instead of overflowing */
+}
+
+/* Group selector: these three sections look like white panels */
+#new-task,
+#search-filter,
+#about {
+    padding: var(--space-2);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+#about p {
+    margin-bottom: 0;
+}
+
+
+/* ==========================================================
+   6. DASHBOARD
+   ========================================================== */
+#dashboard > p {
+    color: var(--color-muted);
+}
+
+#dashboard ul {
+    display: grid;
+    grid-template-columns: 1fr;         /* phone: one column */
+    gap: var(--space-2);
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+#dashboard article {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    height: 100%;
+    padding: var(--space-2) var(--space-3);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-top: 5px solid var(--accent, var(--color-primary));
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    transition: transform var(--transition), box-shadow var(--transition);
+}
+
+#dashboard article:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+}
+
+/* The label is small and secondary... */
+#dashboard h3 {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+}
+
+/* ...and the number stands out. */
+#dashboard article p {
+    margin: 0;
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+/* Each card sets its own --accent colour */
+#dashboard li:nth-child(1) { --accent: var(--color-primary); }
+#dashboard li:nth-child(2) { --accent: var(--color-success); }
+#dashboard li:nth-child(3) { --accent: var(--color-warning); }
+#dashboard li:nth-child(4) { --accent: var(--color-danger-solid); }
+
+
+/* ==========================================================
+   7. FORMS
+   ========================================================== */
+
+/* --- 7.1 Shared form styles --- */
+fieldset {
+    min-width: 0;                       /* fieldsets refuse to shrink by default */
+    margin: 0;
+    padding: var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+}
+
+legend {
+    padding: 0 0.5rem;
+    font-weight: 700;
+    color: var(--color-link);
+}
+
+form p {
+    margin: 0 0 var(--space-2);
+}
+
+fieldset p:last-of-type {
+    margin-bottom: 0;
+}
+
+/* The <br> between label and input would add an empty line, so we hide it */
+form br {
+    display: none;
+}
+
+label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+/* Attribute selectors pick inputs by their type */
+input[type="text"],
+input[type="date"],
+input[type="search"],
+select,
+textarea {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    font: inherit;                      /* inputs ignore the page font unless told */
+    color: inherit;
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+textarea {
+    min-height: 6rem;
+    resize: vertical;
+}
+
+input[type="text"]:hover,
+input[type="date"]:hover,
+input[type="search"]:hover,
+select:hover,
+textarea:hover {
+    border-color: var(--color-primary);
+}
+
+input[type="text"]:focus,
+input[type="date"]:focus,
+input[type="search"]:focus,
+select:focus,
+textarea:focus {
+    outline: 2px solid transparent;     /* keeps a visible outline in high-contrast mode */
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.3);
+}
+
+/* Checkbox + its label sit on one line */
+input[type="checkbox"] {
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0 0.5rem 0 0;
+    vertical-align: middle;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+}
+
+input[type="checkbox"] + label {        /* adjacent sibling: label right after a checkbox */
+    display: inline;
+    cursor: pointer;
+}
+
+/* --- 7.2 Buttons --- */
+button {
+    padding: 0.7rem 1.25rem;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid transparent;
+    border-radius: var(--radius-small);
+    transition: background-color var(--transition), color var(--transition),
+                border-color var(--transition), transform var(--transition);
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+button[type="submit"] {
+    width: 100%;                        /* easy to tap on a phone */
+    color: #ffffff;
+    background-color: var(--color-primary);
+}
+
+button[type="submit"]:hover {
+    background-color: var(--color-primary-dark);
+}
+
+/* --- 7.3 Task creation form --- */
+#new-task h2 {
+    margin-bottom: var(--space-2);
+}
+
+#new-task form {
+    display: grid;
+    gap: var(--space-2);
+    /* As many columns of at least 16rem as fit: 1 on phones, 2 on tablets */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+
+/* The paragraph holding the submit button spans every column */
+#new-task form > p {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+/* --- 7.4 Search and filter bar (Flexbox) --- */
+#search-filter fieldset {
+    display: flex;
+    flex-direction: column;             /* phone: stacked */
+    gap: var(--space-2);
+}
+
+#search-filter p {
+    margin: 0;
+}
+
+
+/* ==========================================================
+   8. TASK LIST
+   The HTML is a table. Here it is turned into a grid of cards
+   using only CSS (no HTML changes).
+   ========================================================== */
+
+/* --- 8.1 Turn the table into blocks --- */
+#my-tasks table {
+    display: block;
+    width: 100%;
+    border: 0;                          /* cancels the border="1" attribute */
+}
+
+#my-tasks caption {
+    display: block;
+    margin: var(--space-1) 0 var(--space-2);
+    text-align: left;
+    color: var(--color-muted);
+}
+
+/* The header row is hidden visually but still read by screen readers */
+#my-tasks thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+/* --- 8.2 The grid of cards --- */
+#my-tasks tbody {
+    display: grid;
+    gap: var(--space-2);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+}
+
+/* --- 8.3 One card (each table row) --- */
+#my-tasks tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-1) var(--space-2);
+    align-content: start;
+    padding: var(--space-2);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-left: 6px solid var(--color-primary);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    transition: transform var(--transition), box-shadow var(--transition);
+}
+
+#my-tasks tr:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+}
+
+#my-tasks td {
+    min-width: 0;
+    padding: 0;
+    border: 0;                          /* cancels table borders */
+    overflow-wrap: anywhere;            /* long words never push the card wider */
+}
+
+/* --- 8.4 Where each cell goes inside the card ---
+   td:nth-child(n) = the n-th column of the row:
+   1 Done | 2 Title | 3 Description | 4 Due | 5 Priority | 6 Category | 7 Status | 8 Actions
+   "order" changes the visual order without touching the HTML. */
+#my-tasks td:nth-child(2) {             /* title */
+    order: 1;
+    grid-column: 1 / -1;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+#my-tasks td:nth-child(3) {             /* description */
+    order: 2;
+    grid-column: 1 / -1;
+    color: var(--color-muted);
+}
+
+#my-tasks td:nth-child(5) { order: 3; } /* priority badge */
+#my-tasks td:nth-child(7) { order: 4; } /* status badge */
+#my-tasks td:nth-child(4) { order: 5; } /* due date */
+#my-tasks td:nth-child(6) { order: 6; } /* category */
+
+#my-tasks td:nth-child(1) {             /* done checkbox (Flexbox) */
+    order: 7;
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+}
+
+#my-tasks td:nth-child(8) {             /* edit + delete buttons (Flexbox) */
+    order: 8;
+    grid-column: 1 / -1;
+    display: flex;
+    gap: var(--space-1);
+    margin-top: var(--space-1);
+}
+
+/* --- 8.5 Small labels made with ::before (no HTML needed) --- */
+#my-tasks td:nth-child(1)::before {
+    content: "Mark as completed";
+    order: 1;                           /* after the checkbox */
+    font-size: 0.9rem;
+}
+
+#my-tasks td:nth-child(4)::before,
+#my-tasks td:nth-child(6)::before {
+    display: block;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+}
+
+#my-tasks td:nth-child(4)::before { content: "Due date"; }
+#my-tasks td:nth-child(6)::before { content: "Category"; }
+
+/* --- 8.6 Priority and status badges --- */
+#my-tasks td:nth-child(5),
+#my-tasks td:nth-child(7) {
+    justify-self: start;                /* shrink to the text width */
+    align-self: start;
+    padding: 0.15rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+#my-tasks td:nth-child(5)::before {
+    content: "Priority: ";
+    font-weight: 400;
+}
+
+#my-tasks td:nth-child(7)::before {
+    content: "Status: ";
+    font-weight: 400;
+}
+
+/* Priority colours: High = red, Medium = amber, Low = teal.
+   Each rule picks the row (tr) and the priority column (5). */
+#my-tasks tr:nth-child(1) td:nth-child(5) {
+    color: #7f1d1d;
+    background-color: #fecaca;
+}
+
+#my-tasks tr:nth-child(2) td:nth-child(5),
+#my-tasks tr:nth-child(4) td:nth-child(5) {
+    color: #78350f;
+    background-color: #fde68a;
+}
+
+#my-tasks tr:nth-child(3) td:nth-child(5),
+#my-tasks tr:nth-child(5) td:nth-child(5) {
+    color: #134e4a;
+    background-color: #99f6e4;
+}
+
+/* Status colours: Pending = grey, In Progress = blue, Completed = green. */
+#my-tasks tr:nth-child(2) td:nth-child(7),
+#my-tasks tr:nth-child(4) td:nth-child(7),
+#my-tasks tr:nth-child(5) td:nth-child(7) {
+    color: #374151;
+    background-color: #e5e7eb;
+}
+
+#my-tasks tr:nth-child(1) td:nth-child(7) {
+    color: #1e3a8a;
+    background-color: #bfdbfe;
+}
+
+#my-tasks tr:nth-child(3) td:nth-child(7) {
+    color: #14532d;
+    background-color: #bbf7d0;
+}
+
+/* --- 8.7 Edit and Delete look different --- */
+#my-tasks button {
+    flex: 1;                            /* both buttons share the width equally */
+}
+
+#my-tasks button:first-of-type {        /* Edit */
+    color: var(--color-link);
+    background-color: transparent;
+    border-color: var(--color-link);
+}
+
+#my-tasks button:first-of-type:hover {
+    color: #ffffff;
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+#my-tasks button:last-of-type {         /* Delete */
+    color: var(--color-danger);
+    background-color: transparent;
+    border-color: var(--color-danger);
+}
+
+#my-tasks button:last-of-type:hover {
+    color: #ffffff;
+    background-color: var(--color-danger-solid);
+    border-color: var(--color-danger-solid);
+}
+
+/* --- 8.8 Completed tasks look different ---
+   :has() selects a row that CONTAINS a checked checkbox. */
+#my-tasks tr:has(input[type="checkbox"]:checked) {
+    border-left-color: var(--color-success);
+    background-color: var(--color-bg);
+}
+
+#my-tasks tr:has(input[type="checkbox"]:checked) td:nth-child(2),
+#my-tasks tr:has(input[type="checkbox"]:checked) td:nth-child(3) {
+    text-decoration: line-through;
+    color: var(--color-muted);
+}
+
+
+/* ==========================================================
+   9. CATEGORIES
+   The HTML is a <dl> (dt = name, dd = description).
+   Phone: stacked. Larger screens: each dt + dd pair becomes
+   one card column (see the media queries below).
+   ========================================================== */
+#categories dl {
+    display: grid;
+    grid-template-columns: 1fr;
+    margin: var(--space-2) 0 0;
+}
+
+#categories dt {
+    padding: var(--space-2) var(--space-2) 0.25rem;
+    font-size: 1.1rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-bottom: 0;
+    border-top: 5px solid var(--color-primary);
+    border-radius: var(--radius) var(--radius) 0 0;
+}
+
+#categories dd {
+    margin: 0 0 var(--space-2);
+    padding: 0 var(--space-2) var(--space-2);
+    color: var(--color-muted);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-top: 0;
+    border-radius: 0 0 var(--radius) var(--radius);
+    box-shadow: var(--shadow);
+}
+
+/* Each category has its own accent colour */
+#categories dt:nth-of-type(1) { border-top-color: #4f46e5; }  /* Personal  */
+#categories dt:nth-of-type(2) { border-top-color: #0891b2; }  /* Education */
+#categories dt:nth-of-type(3) { border-top-color: #d97706; }  /* Work      */
+#categories dt:nth-of-type(4) { border-top-color: #16a34a; }  /* Health    */
+#categories dt:nth-of-type(5) { border-top-color: #9333ea; }  /* Other     */
+
+
+/* ==========================================================
+   10. FOOTER (Flexbox)
+   ========================================================== */
+footer {
+    display: flex;
+    flex-direction: column;             /* phone: stacked */
+    gap: var(--space-1);
+    margin-top: var(--space-3);
+    padding: var(--space-3) var(--space-2);
+    color: #f9fafb;
+    background-color: var(--color-footer);
+}
+
+footer p {
+    margin: 0;
+}
+
+footer a {
+    color: #c7d2fe;
+}
+
+footer a:hover,
+footer a:focus-visible {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+
+/* ==========================================================
+   11. TABLET  (min-width: 48rem = 768px)
+   Mobile-first: these rules only ADD to the phone styles.
+   ========================================================== */
+@media (min-width: 48rem) {
+
+    header {
+        flex-direction: row;            /* logo | nav | profile on one line */
+        flex-wrap: wrap;
+        align-items: center;
+        padding: var(--space-2) var(--space-4);
+    }
+
+    header h1 {
+        margin-right: auto;             /* pushes nav and profile to the right */
+    }
+
+    main {
+        padding: var(--space-4);
+    }
+
+    #new-task,
+    #search-filter,
+    #about {
+        padding: var(--space-3);
+    }
+
+    /* Dashboard: two columns */
+    #dashboard ul {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* Submit button no longer needs to stretch full width */
+    button[type="submit"] {
+        width: auto;
+        min-width: 12rem;
+    }
+
+    /* Search bar: one tidy row */
+    #search-filter fieldset {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: flex-end;
+    }
+
+    #search-filter p {
+        flex: 1 1 12rem;                /* grow, shrink, start at 12rem */
+    }
+
+    #search-filter p:last-of-type {     /* the button keeps its own size */
+        flex: 0 0 auto;
+    }
+
+    /* Categories: 3 columns. grid-auto-flow: column fills each column
+       top to bottom, so every dt + dd pair stays together. */
+    #categories dl {
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(4, auto);
+        grid-auto-flow: column;
+        column-gap: var(--space-2);
+    }
+
+    /* Footer: one row */
+    footer {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        padding: var(--space-3) var(--space-4);
+    }
+}
+
+
+/* ==========================================================
+   12. DESKTOP  (min-width: 64rem = 1024px and up)
+   ========================================================== */
+@media (min-width: 64rem) {
+
+    /* Named grid areas: form on the left, search + tasks on the right */
+    main {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+        grid-template-areas:
+            "dashboard dashboard"
+            "new-task  search"
+            "new-task  my-tasks"
+            "categories categories"
+            "about     about";
+        align-items: start;
+    }
+
+    #dashboard  { grid-area: dashboard; }
+    #new-task   { grid-area: new-task; }
+    #search-filter { grid-area: search; }
+    #my-tasks   { grid-area: my-tasks; }
+    #categories { grid-area: categories; }
+    #about      { grid-area: about; }
+
+    /* Statistics in one row */
+    #dashboard ul {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    /* Categories: 5 cards in one row */
+    #categories dl {
+        grid-template-columns: repeat(5, 1fr);
+        grid-template-rows: repeat(2, auto);
+    }
+}
+
+
+/* ==========================================================
+   13. ACCESSIBILITY EXTRAS
+   ========================================================== */
+
+/* Visible keyboard focus on every link and button */
+a:focus-visible,
+button:focus-visible {
+    outline: 3px solid var(--color-link);
+    outline-offset: 2px;
+}
+
+/* People who ask their device for less motion get no animations */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        scroll-behavior: auto;
+        transition: none;
+    }
+}
